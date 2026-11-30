@@ -15,3 +15,6 @@ env/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Test screenshots may contain private page data
+/test-results/

@@ -3,17 +3,16 @@ import time
 from playwright.sync_api import (
     Page,
     BrowserContext,
-    expect
 )
 
 from config.settings import BASE_URL, TIMEOUT, LOGIN_TIMEOUT
+from pages.base_page import BasePage
 
 
-class LoginPage:
+class LoginPage(BasePage):
 
     def __init__(self, page: Page, context: BrowserContext):
-
-        self.page = page
+        super().__init__(page)
         self.context = context
 
         # Login locators
@@ -40,72 +39,35 @@ class LoginPage:
 
     # Open Login Page
     def open_login_page(self):
-
         print("\nOpening CarryBee Workforce...")
-
-        self.page.goto(
-            BASE_URL,
-            wait_until="domcontentloaded"
-        )
-
+        self.open(BASE_URL)
         print(f"Current URL: {self.page.url}")
 
     # Check existing authenticated session
     def is_dashboard_visible(self):
-
-        try:
-            self.dashboard_heading.wait_for(
-                state="visible",
-                timeout=5000
-            )
-
-            return True
-
-        except Exception:
-            return False
+        return self.is_visible(self.dashboard_heading)
 
     # Verify Login Page
     def verify_login_page(self):
-
         print("\nVerifying Login Page...")
-
-        expect(
-            self.employee_login_text
-        ).to_be_visible(timeout=TIMEOUT)
-
-        expect(
-            self.google_login_button
-        ).to_be_visible(timeout=TIMEOUT)
-
+        self.verify_visible(self.employee_login_text)
+        self.verify_visible(self.google_login_button)
         print("Login page verified.")
 
     # Click Google Login
     def click_google_login(self):
-
         print("\nClicking Google Login...")
-
         self.google_login_button.click()
-
         print("Google authentication initiated.")
 
     # Verify Dashboard
     def verify_dashboard(self):
-
         print("\nVerifying Dashboard...")
-
-        expect(
-            self.dashboard_heading
-        ).to_be_visible(timeout=TIMEOUT)
-
-        expect(
-            self.dashboard_link
-        ).to_be_visible(timeout=TIMEOUT)
-
+        self.verify_visible(self.dashboard_heading)
+        self.verify_visible(self.dashboard_link)
         print("Dashboard heading verified.")
         print("Dashboard navigation verified.")
-
         print(f"Authenticated URL: {self.page.url}")
-
         return True
 
     # Wait for Google Authentication

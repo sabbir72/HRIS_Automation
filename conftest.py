@@ -7,14 +7,23 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 BROWSER_PROFILE = PROJECT_ROOT / "browser_profile"
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--headless",
+        action="store_true",
+        default=False,
+        help="Run Chromium in headless mode",
+    )
+
+
 @pytest.fixture(scope="function")
-def browser_context():
+def browser_context(request):
 
     with sync_playwright() as playwright:
 
         context = playwright.chromium.launch_persistent_context(
             user_data_dir=str(BROWSER_PROFILE),
-            headless=False,
+            headless=request.config.getoption("--headless"),
             viewport={
                 "width": 1680,
                 "height": 950
